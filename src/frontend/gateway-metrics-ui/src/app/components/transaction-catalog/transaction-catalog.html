@@ -1,0 +1,35 @@
+<section class="catalog-panel">
+  <div class="section-heading">
+    <div>
+      <h2>Transaction fields</h2>
+      <p>Choose a value to add it to your question</p>
+    </div>
+    <button type="button" class="close-button" (click)="close.emit()" aria-label="Close fields">×</button>
+  </div>
+  <label class="catalog-search">
+    <span>⌕</span>
+    <input type="search" placeholder="Search field values" [value]="search"
+      (input)="searchChange.emit($any($event.target).value)" />
+    <kbd>{{ visibleCount }}</kbd>
+  </label>
+  <div class="catalog-list">
+    @for (group of groups; track group.field) {
+      @if (filterValues(group.values).length) {
+        <div class="dimension-group">
+          <strong>{{ group.label }}</strong>
+          <div class="dimension-values">
+            @for (value of filterValues(group.values); track value) {
+              <button type="button" class="dimension-chip"
+                (click)="selectValue.emit({ field: group.field, value })">{{ value }}</button>
+            }
+          </div>
+        </div>
+      }
+    } @empty {
+      <div class="empty-state">Transaction fields are not available.</div>
+    }
+    @if (groups.length && visibleCount === 0) {
+      <div class="empty-state">No values match “{{ search }}”.</div>
+    }
+  </div>
+</section>

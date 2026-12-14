@@ -1,0 +1,9 @@
+Goal
+
+I will develop solutions that leverage AI concepts such as natural language processing, agents and data visualization. This will enable users to request and access data using natural language, with results dynamically retrieved from the tools and presented in intuitive grids or charts on the UI.
+
+Key Results
+
+Increasing the registration and active consumption of MCP tools, targeting over 60 Gateway metrics with sustained 30-day active usage, to ensure our solutions deliver measurable value and engagement.
+
+[Credential removed. Store credentials outside the repository.]

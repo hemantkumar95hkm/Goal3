@@ -1,0 +1,103 @@
+<section class="result-section">
+  <div class="result-heading">
+    <div>
+      <div class="result-kicker">Transaction summary</div>
+      <h2>{{ response.summary }}</h2>
+    </div>
+    <span class="simulated-badge"><span></span> Fictional demo data</span>
+  </div>
+
+  @if (response.assumptions.length) {
+    <ul class="assumptions-list">
+      @for (assumption of response.assumptions; track assumption) {
+        <li>{{ assumption }}</li>
+      }
+    </ul>
+  }
+
+  @if (response.result; as result) {
+    <div class="result-meta">
+      <span class="meta-chip"><span class="meta-label">MATCHED</span><strong>{{ result.totalMatched }}</strong></span>
+      <span class="meta-chip"><span class="meta-label">DATE FIELD</span><strong>Transaction date</strong></span>
+      <span class="meta-chip"><span class="meta-label">PERIOD</span>
+        <strong>{{ result.startDate | date: 'MMM d, y' }} – {{ result.endDate | date: 'MMM d, y' }}</strong>
+      </span>
+      <span class="meta-chip"><span class="meta-label">CURRENCY</span><strong>{{ result.currency }}</strong></span>
+    </div>
+
+    <article class="table-card">
+      <div class="table-header">
+        <div>
+          <h3>Grouped summary</h3>
+          <p>{{ result.aggregation }} {{ result.amountField }} by {{ result.groupBy }}</p>
+        </div>
+        <strong>{{ currency(result.totalValue, result.currency) }}</strong>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>{{ result.groupBy }}</th><th>Transactions</th><th>{{ result.amountField }}</th></tr></thead>
+          <tbody>
+            @for (group of result.groups; track group.label) {
+              <tr><td><strong>{{ group.label }}</strong></td><td>{{ group.transactionCount }}</td>
+                <td>{{ currency(group.value, result.currency) }}</td></tr>
+            } @empty {
+              <tr><td colspan="3">No transactions matched these filters.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </article>
+
+    <article class="table-card">
+      <div class="table-header">
+        <div><h3>Matching transactions</h3><p>Most recent matching records first</p></div>
+        @if (result.transactionsTruncated) {
+          <span class="table-unit">Showing first {{ result.transactions.length }}</span>
+        }
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr><th>Date / ID</th><th>Type</th><th>Jurisdiction</th><th>Tax type</th>
+              <th>Gross</th><th>Tax</th><th>Net</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            @for (transaction of result.transactions; track transaction.transactionId) {
+              <tr>
+                <td><strong>{{ transaction.transactionDate | date: 'MMM d, y' }}</strong><small class="record-id">{{ transaction.transactionId }}</small></td>
+                <td>{{ transaction.transactionType }}<small class="record-id">{{ transaction.transactionSubType }}</small></td>
+                <td>{{ transaction.taxJurisdiction }}</td><td>{{ transaction.taxType }}</td>
+                <td>{{ currency(transaction.grossAmount, transaction.currency) }}</td>
+                <td>{{ currency(transaction.taxAmount, transaction.currency) }}</td>
+                <td>{{ currency(transaction.netAmount, transaction.currency) }}</td>
+                <td><span class="status-pill" [class]="('status-pill status-' + transaction.status.toLowerCase())">{{ transaction.status }}</span></td>
+              </tr>
+            } @empty {
+              <tr><td colspan="8">No transactions matched these filters.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      @if (result.transactionsTruncated) {
+        <p class="result-note">The grouped summary includes all {{ result.totalMatched }} matching records; the detail list is limited to the requested result limit.</p>
+      }
+    </article>
+  } @else if (response.dimensions; as dimensions) {
+    <article class="table-card">
+      <div class="table-header"><div><h3>Available transaction values</h3>
+        <p>Supported filters and aggregations for this demo</p></div></div>
+      <div class="dimension-summary">
+        <p><strong>Transaction types</strong> {{ dimensions.transactionTypes.join(', ') }}</p>
+        <p><strong>Subtypes</strong> {{ dimensions.transactionSubTypes.join(', ') }}</p>
+        <p><strong>Jurisdictions</strong> {{ dimensions.taxJurisdictions.join(', ') }}</p>
+        <p><strong>Tax types</strong> {{ dimensions.taxTypes.join(', ') }}</p>
+        <p><strong>Statuses</strong> {{ dimensions.statuses.join(', ') }}</p>
+        <p><strong>Currencies</strong> {{ dimensions.currencies.join(', ') }}</p>
+        <p><strong>Group by</strong> {{ dimensions.groupByFields.join(', ') }}</p>
+        <p><strong>Amounts</strong> {{ dimensions.amountFields.join(', ') }} · {{ dimensions.aggregations.join(', ') }}</p>
+      </div>
+    </article>
+  } @else {
+    <div class="unsupported-card"><p>This request is outside the payment transaction demo.</p></div>
+  }
+</section>

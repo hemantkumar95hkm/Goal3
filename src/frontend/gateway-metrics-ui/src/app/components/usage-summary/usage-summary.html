@@ -1,0 +1,22 @@
+<section class="activity-section" id="activity">
+  <div class="section-heading">
+    <div>
+      <h2>Recent usage</h2>
+      <p>Successful transaction tool calls · rolling 30 days</p>
+    </div>
+  </div>
+  <div class="stats-grid">
+    <article class="stat-card">
+      <span class="stat-label">TOOL CALLS</span>
+      <strong>{{ usage?.totalCallsLast30Days ?? '—' }}</strong>
+    </article>
+    <article class="stat-card">
+      <span class="stat-label">ACTIVE DAYS</span>
+      <strong>{{ usage?.activeDaysLast30Days ?? '—' }}<em> / 30</em></strong>
+    </article>
+    <article class="stat-card">
+      <span class="stat-label">QUERY SCOPES</span>
+      <strong>{{ usage?.distinctQueryScopesLast30Days ?? '—' }}</strong>
+    </article>
+  </div>
+</section>

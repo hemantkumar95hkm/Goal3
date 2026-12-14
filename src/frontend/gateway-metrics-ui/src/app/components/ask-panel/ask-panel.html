@@ -1,0 +1,62 @@
+<section class="ask-card" aria-label="Ask about payment transactions">
+  <label for="question">Ask about payment transactions</label>
+  <textarea
+    id="question"
+    [value]="question"
+    (input)="questionChange.emit($any($event.target).value)"
+    (keydown.enter)="ask.emit(); $event.preventDefault()"
+    placeholder="e.g. Show completed tax payments for US-CA last quarter"
+    rows="2"
+    [disabled]="loading"
+  ></textarea>
+  <div class="ask-card-bottom">
+    <span class="input-hints">Fictional data · read-only</span>
+    <button
+      class="ask-button"
+      type="button"
+      (click)="ask.emit()"
+      [disabled]="loading || !question.trim()"
+    >
+      @if (loading) {
+        <span class="spinner"></span> Thinking
+      } @else {
+        Search transactions
+      }
+    </button>
+  </div>
+</section>
+
+@if (error) {
+  <section class="error-banner" role="alert">
+    <span class="error-icon">!</span>
+    <span>{{ error }}</span>
+  </section>
+}
+
+@if (!loading && !question) {
+  <section class="suggestions-section">
+    <div class="section-heading">
+      <div>
+        <h2>Try an example</h2>
+        <p>Choose a question to get started</p>
+      </div>
+    </div>
+    <div class="suggestion-grid">
+      @for (prompt of prompts; track prompt) {
+        <button class="suggestion-card" type="button" (click)="selectPrompt.emit(prompt)">
+          <span class="suggestion-text">{{ prompt }}</span>
+          <span class="suggestion-arrow">↗</span>
+        </button>
+      }
+    </div>
+  </section>
+}
+
+@if (loading) {
+  <section class="loading-card" aria-live="polite">
+    <div>
+      <strong>Looking into your metrics</strong>
+      <p>Interpreting your question and querying the data…</p>
+    </div>
+  </section>
+}

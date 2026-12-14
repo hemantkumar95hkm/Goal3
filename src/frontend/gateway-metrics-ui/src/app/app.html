@@ -1,0 +1,53 @@
+<main class="page-scroll">
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Payment Transaction Explorer home">
+      <span class="brand-mark"><span></span><span></span><span></span></span>
+      <strong>Payment Transaction Explorer</strong>
+    </a>
+    <div class="topbar-actions">
+      <span class="connection-status" [class.offline]="!store.apiOnline()">
+        <span class="status-dot"></span>
+        {{ store.apiOnline() ? 'Connected' : 'API offline' }}
+      </span>
+      <button class="catalog-toggle" type="button" (click)="store.toggleCatalog()">
+        {{ store.showCatalog() ? 'Close fields' : 'Browse fields' }}
+        @if (store.dimensions(); as dimensions) {
+          <span>{{ dimensions.taxJurisdictions.length }} jurisdictions</span>
+        }
+      </button>
+    </div>
+  </header>
+
+  <section class="page-heading">
+    <div>
+      <div class="eyebrow">PAYMENT OPERATIONS DEMO</div>
+        <h1>Explore payment transactions</h1>
+        <p>Search and summarize fictional tax-payment records. No real payment data is connected.</p>
+    </div>
+  </section>
+
+  <app-ask-panel
+    [question]="store.question()"
+    [loading]="store.loading()"
+    [error]="store.error()"
+    (questionChange)="store.question.set($event)"
+    (ask)="store.ask(store.question())"
+    (selectPrompt)="store.question.set($event)"
+  />
+
+  @if (store.answer(); as response) {
+    <app-transaction-results [response]="response" />
+  }
+
+  @if (store.showCatalog()) {
+    <app-transaction-catalog
+      [dimensions]="store.dimensions()"
+      [search]="store.dimensionSearch()"
+      (searchChange)="store.dimensionSearch.set($event)"
+      (close)="store.toggleCatalog()"
+      (selectValue)="selectDimension($event)"
+    />
+  }
+
+  <app-usage-summary [usage]="store.usage()" />
+</main>
